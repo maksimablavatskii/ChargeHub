@@ -1,0 +1,10 @@
+# Environment
+.env
+
+# Go binaries
+*.exe
+*.test
+*.out
+
+# Logs
+*.log
