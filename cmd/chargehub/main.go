@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/maksimablavatskii/ChargeHub/internal/config"
+	"github.com/maksimablavatskii/ChargeHub/internal/storage/postgres"
 	httptransport "github.com/maksimablavatskii/ChargeHub/internal/transport/http"
 )
 
@@ -20,6 +21,18 @@ func run() error {
 	if err != nil {
 		return fmt.Errorf("failed to load config: %w", err)
 	}
+
+	connectCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+
+	pool, err := postgres.NewPool(connectCtx, cfg.DB)
+	cancel()
+
+	if err != nil {
+		return fmt.Errorf("failed to connect to PostgreSQL: %w", err)
+	}
+
+	defer pool.Close()
+	log.Println("PostgreSQL connected successfully")
 
 	handler := httptransport.NewHandler()
 	server := &http.Server{
