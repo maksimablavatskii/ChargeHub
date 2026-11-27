@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -34,10 +35,18 @@ func run() error {
 	defer pool.Close()
 	log.Println("PostgreSQL connected successfully")
 
-	handler := httptransport.NewHandler()
+	partnerRepo := postgres.NewPartnerRepository(pool)
+	handler := httptransport.NewHandler(partnerRepo)
+
+	requestsCtx, cancelRequests := context.WithCancel(context.Background())
+	defer cancelRequests()
+
 	server := &http.Server{
 		Addr:    fmt.Sprintf(":%v", cfg.HTTPPort),
 		Handler: handler,
+		BaseContext: func(_ net.Listener) context.Context {
+			return requestsCtx
+		},
 	}
 
 	serverErr := make(chan error, 1)
@@ -62,6 +71,12 @@ func run() error {
 		defer cancel()
 
 		if err := server.Shutdown(shutdownCtx); err != nil {
+			cancelRequests()
+
+			if closeErr := server.Close(); closeErr != nil {
+				log.Printf("force close HTTP server: %v", closeErr)
+			}
+
 			return fmt.Errorf("failed to shutdown HTTP server: %w", err)
 		}
 
