@@ -29,7 +29,7 @@ func (r *PartnerRepository) ListPartners(ctx context.Context) ([]domain.Partner,
 
 	rows, err := r.pool.Query(ctx, query)
 	if err != nil {
-		return nil, fmt.Errorf("pool query: %w", err)
+		return nil, fmt.Errorf("pool query list partners: %w", err)
 	}
 	defer rows.Close()
 

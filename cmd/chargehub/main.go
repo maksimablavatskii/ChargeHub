@@ -36,7 +36,14 @@ func run() error {
 	log.Println("PostgreSQL connected successfully")
 
 	partnerRepo := postgres.NewPartnerRepository(pool)
-	handler := httptransport.NewHandler(partnerRepo)
+	stationRepo := postgres.NewStationRepository(pool)
+	connectorRepo := postgres.NewConnectorRepository(pool)
+
+	handler := httptransport.NewHandler(
+		partnerRepo,
+		stationRepo,
+		connectorRepo,
+	)
 
 	requestsCtx, cancelRequests := context.WithCancel(context.Background())
 	defer cancelRequests()

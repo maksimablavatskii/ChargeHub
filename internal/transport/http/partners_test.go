@@ -40,7 +40,7 @@ func TestGetPartners_OK(t *testing.T) {
 		},
 	}
 
-	handler := NewHandler(fake)
+	handler := NewHandler(fake, nil, nil)
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/partners", nil)
 	rec := httptest.NewRecorder()
 
@@ -71,7 +71,7 @@ func TestGetPartners_InternalServerError(t *testing.T) {
 		err: errors.New("database unavailable"),
 	}
 
-	handler := NewHandler(fake)
+	handler := NewHandler(fake, nil, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/partners", nil)
 	rec := httptest.NewRecorder()
@@ -103,7 +103,7 @@ func TestGetPartners_MarshalError(t *testing.T) {
 		},
 	}
 
-	handler := NewHandler(fake)
+	handler := NewHandler(fake, nil, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/partners", nil)
 	rec := httptest.NewRecorder()
@@ -128,7 +128,7 @@ func TestGetPartners_ContextCanceled(t *testing.T) {
 		started: make(chan struct{}),
 	}
 
-	handler := NewHandler(fake)
+	handler := NewHandler(fake, nil, nil)
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -172,7 +172,7 @@ func TestGetPartners_EmptyList(t *testing.T) {
 		partners: []domain.Partner{},
 	}
 
-	handler := NewHandler(fake)
+	handler := NewHandler(fake, nil, nil)
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/partners", nil)
 	rec := httptest.NewRecorder()
 
@@ -205,7 +205,7 @@ func TestGetPartners_JSONFields(t *testing.T) {
 		},
 	}
 
-	handler := NewHandler(fake)
+	handler := NewHandler(fake, nil, nil)
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/partners", nil)
 	rec := httptest.NewRecorder()
 
@@ -247,7 +247,7 @@ func TestGetPartners_DeadlineExceeded(t *testing.T) {
 		started: make(chan struct{}),
 	}
 
-	handler := NewHandler(fake)
+	handler := NewHandler(fake, nil, nil)
 
 	ctx, cancel := context.WithTimeout(
 		context.Background(),
